@@ -23,7 +23,7 @@ const W = 1080, H = 1570;                 // logical stage (camera framing of th
 const CW = 6.9, CH = 11.7;                // ASCII cell size
 const COLS = Math.ceil(W / CW), ROWS = Math.ceil(H / CH);
 // ── réglages ──
-const READ_TIME = 8;                      // secondes pendant lesquelles le message reste affiché
+const READ_TIME = 5;                      // secondes pendant lesquelles le message reste affiché
 const FADE_SPEED = .4;                    // vitesse de disparition de la lettre (plus petit = plus doux)
 const HINT = 'Touchez pour ouvrir';               // petit texte sous l'enveloppe
 const T_WAIT = 3.9, T_OPEN = 4.0, T_READ = 7.4;   // repères de l'animation
@@ -476,6 +476,17 @@ function drawGlow(c, T) {
   c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
 }
 
+/* titre au-dessus du bouquet */
+function drawTitle(c, T) {
+  const a = sstep(10.0, 11.6, T);
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.font = `italic 600 92px ${SERIF}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#ffe9ee'; c.shadowColor = 'rgba(255,150,175,.85)'; c.shadowBlur = 20;
+  c.fillText('To My Yuri', MX, 120 + 18 * (1 - a));
+  c.shadowBlur = 0; c.fillText('To My Yuri', MX, 120 + 18 * (1 - a));
+  c.restore();
+}
+
 /* ───────────────────────── main loop ───────────────────────── */
 let T = 0, last = null, lastAsc = -1, opened = false, read = 0, hintA = 0;
 
@@ -543,6 +554,7 @@ function frame(now) {
   drawParticles(ctx, T);
   drawPetals(ctx, T);
   drawHint(ctx, dt);
+  drawTitle(ctx, T);
   // vignette
   ctx.globalAlpha = 1;
   const vg = ctx.createRadialGradient(W / 2, H * .5, H * .25, W / 2, H * .5, H * .78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
